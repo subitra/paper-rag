@@ -1,4 +1,4 @@
-# paperrag — local RAG over arXiv papers on small language models
+# paperrag: local RAG over arXiv papers on small language models
 
 Everything runs locally with open-source models: arXiv API → PyMuPDF parsing → `nomic-embed-text`
 embeddings (Ollama) → SQLite (vectors + FTS5 keyword index) → hybrid search with Reciprocal Rank Fusion
