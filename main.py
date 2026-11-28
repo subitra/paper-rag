@@ -3,7 +3,7 @@
     python main.py crawl [--max 300] [--query "..."]
     python main.py ingest
     python main.py ask "How are small language models distilled from larger ones?"
-    python main.py chat
+    python main.py chat [--no-rerank] [--rerank-model NAME] [--rerank-candidates N]
     python main.py stats
 """
 import argparse
@@ -21,13 +21,26 @@ def main() -> None:
 
     sub.add_parser("ingest", help="parse, chunk and embed downloaded papers")
 
-    p_ask = sub.add_parser("ask", help="ask one question")
+    rerank = argparse.ArgumentParser(add_help=False)
+    rerank.add_argument("--no-rerank", action="store_true", help="rank by RRF only, skip the cross-encoder")
+    rerank.add_argument("--rerank-model", default=config.RERANK_MODEL, help="cross-encoder model name")
+    rerank.add_argument("--rerank-candidates", type=int, default=config.RERANK_CANDIDATES,
+                        help="how many fused chunks the cross-encoder re-scores")
+
+    p_ask = sub.add_parser("ask", help="ask one question", parents=[rerank])
     p_ask.add_argument("question")
 
-    sub.add_parser("chat", help="ask questions interactively")
+    sub.add_parser("chat", help="ask questions interactively", parents=[rerank])
     sub.add_parser("stats", help="show what is indexed")
 
     args = parser.parse_args()
+
+    if args.cmd in ("ask", "chat"):
+        if args.rerank_candidates < 1:
+            parser.error("--rerank-candidates must be at least 1")
+        config.RERANK = config.RERANK and not args.no_rerank
+        config.RERANK_MODEL = args.rerank_model
+        config.RERANK_CANDIDATES = args.rerank_candidates
 
     if args.cmd == "crawl":
         from paperrag.crawl import crawl

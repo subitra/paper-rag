@@ -2,3 +2,4 @@ arxiv>=2.1
 pymupdf>=1.24
 numpy>=1.26
 requests>=2.31
+sentence-transformers>=3.0

@@ -37,3 +37,11 @@ KEYWORD_CANDIDATES = 40
 FINAL_CHUNKS = 6
 MAX_CHUNKS_PER_PAPER = 2
 RRF_K = 60
+
+# --- Reranking ---------------------------------------------------------------
+# A cross-encoder re-scores the top fused chunks against the question.
+# Set PAPERRAG_RERANK=0 to skip it and rank by RRF alone. The `ask` and `chat`
+# commands also take --no-rerank, --rerank-model and --rerank-candidates.
+RERANK = os.environ.get("PAPERRAG_RERANK", "1") != "0"
+RERANK_MODEL = os.environ.get("PAPERRAG_RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+RERANK_CANDIDATES = int(os.environ.get("PAPERRAG_RERANK_CANDIDATES", "20"))
